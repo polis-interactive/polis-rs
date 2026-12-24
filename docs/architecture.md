@@ -9,7 +9,7 @@ to adopt the whole workspace.
 
 | Location | Responsibility | Packages |
 | --- | --- | --- |
-| `crates/` (group related packages in subdirectories) | Codecs, shared protocol definitions, reusable algorithms and host libraries | `polis-framing`, `polis-discovery-protocol`, `polis-control-link-protocol`, `polis-led-output` |
+| `crates/` (group related packages in subdirectories) | Codecs, shared protocol definitions, reusable algorithms and host libraries | `polis-framing`, `polis-discovery-protocol`, `polis-control-link-protocol`, `polis-led-output`, `polis-settings` |
 | `drivers/` and `drivers/pio/` | Peripheral behavior, bus timing, electrical direction, device recovery | `polis-rs485`, `polis-tmp1x2`, `polis-pio-uart` |
 | Package `examples/` and `tests/` | Small usage demonstrations, mocks, compatibility and link checks | TCP/UDP framing demos; explicit MCU link examples |
 | Product repositories | Composition and deployment | Board pins, product messages, boot images, service entry points |
@@ -49,6 +49,24 @@ adapters compose payload definitions, framing, I/O and a clock. Discovery
 payload definitions must remain usable without a socket, driver or executor.
 Extract state machines separately from platform I/O only when real code exists.
 
+## Shared settings
+
+`crates/settings` provides `polis-settings`: allocation-free typed/versioned
+records over a pinned `sequential-storage` map. It accepts caller flash, partition
+offsets and buffers, validates geometry/capacity, and returns distinct missing,
+unsupported, malformed and reported storage-failure outcomes. Ordinary saves
+preserve unsupported/malformed records; replacement/migration and whole-partition
+reset are explicit. Backend integrity/wear/recovery remain in sequential-storage;
+there is no extra journal. Corrupt items skipped by the backend can appear missing
+or expose an older record, so the wrapper cannot guarantee a corruption diagnostic.
+
+Products own record keys/schemas, defaults/migrations, linker reservations,
+validated RAM fallbacks, coalescing, unchanged-value suppression, generation-aware
+dirty tracking, retries and authorization of flash-maintenance time. A successful
+save acknowledges only that snapshot. All operations can trigger backend recovery
+and flash erases; async provides no bounded-time guarantee. No product task, global,
+MCU selection, flash address or automatic erase-on-load-failure policy is chosen.
+
 ## Shared control link
 
 `crates/control-link/control-link-protocol` owns the control envelope and bounded
@@ -64,6 +82,13 @@ handshake and ongoing communication. Applications compose the trackers with
 identity checks, handlers, deadlines and any queues/reconnect policy they need;
 operations with uncertain outcomes are never automatically replayed. Control-link
 is always point-to-point, including UART/USB serial.
+
+Embassy's always-available `half_duplex::Link` owns one `Read + Write` backend,
+sharing persistent framing mechanics with the split stream API. A configured
+`polis-rs485` backend owns direction/physical completion; applications grant bus
+turns, enforce reply windows and recover the backend explicitly after retiring
+an interrupted link. No multidrop addressing, discovery or bus arbitration is
+added. The full-duplex supervisor does not drive this exclusive transport.
 
 Embassy's optional `supervisor` feature runs an application's `ConnectionHandler`
 receive/transmit loops with one lifetime. Failure, send timeout/cancellation or
@@ -134,12 +159,20 @@ consumer that requests it. Cargo features unify, so neither resolver 3 nor
 [Cargo feature behavior](https://doc.rust-lang.org/cargo/reference/features.html)
 explains why these builds must stay separate.
 
-Group PIO libraries under `drivers/pio/{i2c,i8080,uart,encoder,sk6812,ws2813}`. Shared workspace
+Group PIO libraries under `drivers/pio/{i2c,i8080,uart,encoder,step-dir,sk6812,ws2813}`. Shared workspace
 dependencies pin HAL versions; a repository build command's `--platform` option
 selects the target and forwards the corresponding package features. A virtual
 workspace has no package features of its own. Keep the public package features
 usable directly by downstream Cargo consumers; avoid custom global cfg flags
 that silently change dependency selection.
+
+`polis-pio-step-dir` executes single-axis pulse/delay segments through one PIO SM
+and DMA. Accepted commands are committed under an explicit time budget; consumers
+retain replaceable plans. Electrical timing, completion, starvation, cancellation
+and partial emitted-edge accounting belong to the driver. Mechanical units,
+velocity/acceleration/jerk planning, homing, brake sequencing and motor enable
+remain downstream. Completed-segment checkpoints are not Hall-edge captures or
+measured motor position; the first implementation does not provide exact Hall capture.
 
 ## Product consumption
 

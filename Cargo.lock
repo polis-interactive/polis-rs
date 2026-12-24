@@ -1436,6 +1436,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "polis-74hc595"
+version = "0.1.0"
+dependencies = [
+ "cortex-m-rt",
+ "defmt",
+ "defmt-rtt",
+ "embassy-executor",
+ "embassy-rp",
+ "embassy-time",
+ "embedded-hal 1.0.0",
+ "embedded-hal-async",
+ "panic-probe",
+]
+
+[[package]]
 name = "polis-ads1x1x"
 version = "0.1.0"
 dependencies = [
@@ -1455,6 +1470,7 @@ version = "0.2.0"
 dependencies = [
  "cortex-m-rt",
  "critical-section",
+ "defmt",
  "defmt-rtt",
  "embassy-executor",
  "embassy-futures",
@@ -1463,10 +1479,14 @@ dependencies = [
  "embassy-rp",
  "embassy-time",
  "embassy-usb",
+ "embedded-hal 1.0.0",
+ "embedded-hal-async",
  "embedded-io-async 0.7.0",
  "panic-probe",
  "polis-control-link-protocol",
  "polis-framing",
+ "polis-pio-uart",
+ "polis-rs485",
  "tokio",
 ]
 
@@ -1685,6 +1705,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "polis-pio-step-dir"
+version = "0.1.0"
+dependencies = [
+ "cortex-m-rt",
+ "defmt",
+ "defmt-rtt",
+ "embassy-executor",
+ "embassy-futures",
+ "embassy-rp",
+ "embassy-time",
+ "fixed",
+ "panic-probe",
+ "pio",
+]
+
+[[package]]
 name = "polis-pio-uart"
 version = "0.1.0"
 dependencies = [
@@ -1734,6 +1770,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "polis-settings"
+version = "0.1.0"
+dependencies = [
+ "cortex-m-rt",
+ "defmt",
+ "defmt-rtt",
+ "embassy-executor",
+ "embassy-rp",
+ "embedded-storage-async",
+ "panic-probe",
+ "sequential-storage",
+]
+
+[[package]]
 name = "polis-sh1106"
 version = "0.1.0"
 dependencies = [
@@ -1775,6 +1825,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "polis-tmc5160"
+version = "0.1.0"
+dependencies = [
+ "cortex-m-rt",
+ "defmt",
+ "defmt-rtt",
+ "embassy-executor",
+ "embassy-rp",
+ "embassy-time",
+ "embedded-hal-async",
+ "embedded-hal-bus",
+ "panic-probe",
+]
+
+[[package]]
 name = "polis-tmp1x2"
 version = "0.1.0"
 dependencies = [
@@ -1804,6 +1869,20 @@ dependencies = [
  "embedded-hal 1.0.0",
  "embedded-hal-async",
  "embedded-hal-bus",
+ "panic-probe",
+]
+
+[[package]]
+name = "polis-xca953xa"
+version = "0.1.0"
+dependencies = [
+ "cortex-m-rt",
+ "defmt",
+ "defmt-rtt",
+ "embassy-executor",
+ "embassy-rp",
+ "embassy-time",
+ "embedded-hal-async",
  "panic-probe",
 ]
 
@@ -2088,6 +2167,15 @@ name = "semver-parser"
 version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "388a1df253eca08550bef6c72392cfe7c30914bf41df5269b68cbd6ff8f570a3"
+
+[[package]]
+name = "sequential-storage"
+version = "8.0.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1550e4d0c7a6a54e2d7884309dc6bfe206d2d8884cb5498177fd936cb233616d"
+dependencies = [
+ "embedded-storage-async",
+]
 
 [[package]]
 name = "serde"

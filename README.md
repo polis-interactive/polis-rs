@@ -21,17 +21,21 @@ compatible; MCU implementations are enabled through explicit package features.
 | --- | --- |
 | [polis-framing](crates/protocol-framing) | Allocation-free byte framing with typed payload support |
 | [polis-led-output](crates/led-output) | Group fixed-length RGB or RGBW LED chains into one output |
+| [polis-settings](crates/settings) | Typed, versioned flash settings with explicit persistence outcomes |
 | [polis-discovery-protocol](crates/discovery/discovery-protocol) | Common discovery schema with consumer-assigned application identity |
 | [polis-discovery-tokio](crates/discovery/discovery-tokio) | Host discovery; UDP by default, optional RS-485 |
 | [polis-discovery-embassy](crates/discovery/discovery-embassy) | Embedded discovery; opt-in UDP and RS-485 |
 | [polis-control-link-protocol](crates/control-link/control-link-protocol) | Shared control messages, bounded request tracking, and unsolicited events |
 | [polis-control-link-tokio](crates/control-link/control-link-tokio) | Point-to-point TCP and host serial control links |
-| [polis-control-link-embassy](crates/control-link/control-link-embassy) | Point-to-point UART, USB CDC and TCP control links |
+| [polis-control-link-embassy](crates/control-link/control-link-embassy) | Point-to-point UART, half-duplex RS-485, USB CDC and TCP control links |
 | [polis-ads1x1x](drivers/ads1x1x) | Async I²C driver for ADS1013/1014/1015 and ADS1113/1114/1115 ADCs |
 | [polis-joystick](drivers/joystick) | Portable joystick calibration with borrowed ADS1x1x and RP ADC sources |
 | [polis-max31865](drivers/max31865) | Async SPI driver for MAX31865 PT100/PT1000 RTD converters |
+| [polis-tmc5160](drivers/tmc5160) | Async SPI STEP/DIR configuration and diagnostics, with an explicit BTT Plus board preset |
 | [polis-ssd1306](drivers/ssd1306) | Async I²C 128×32 OLED adapter with a Mousefood/Ratatui example |
 | [polis-xca954xa](drivers/xca954xa) | Async I²C mux with shared channel buses and three-SSD1306 examples |
+| [polis-74hc595](drivers/74hc595) | Async SPI output driver for 74HC595/74HCT595 chains with explicit latch timing |
+| [polis-xca953xa](drivers/xca953xa) | Async PCA9534/TCA9534 and A-variant GPIO expanders with uncached register access |
 | [polis-ili9341](drivers/ili9341) | Async SPI/PIO-parallel 320×240 RGB565 display with Mousefood/Ratatui examples |
 | [polis-sh1106](drivers/sh1106) | Async I²C 128×64 OLED driver with a Mousefood/Ratatui example |
 | [polis-tmp1x2](drivers/tmp1x2) | Async I²C driver for TMP102 and TMP112 temperature sensors |
@@ -42,6 +46,7 @@ compatible; MCU implementations are enabled through explicit package features.
 | [polis-pio-i2c](drivers/pio/i2c) | PIO I²C controller for RP2040 and RP2350A |
 | [polis-pio-uart](drivers/pio/uart) | Async PIO UART adapter for RP2040 and RP2350A |
 | [polis-pio-encoder](drivers/pio/encoder) | Cumulative quadrature positions independent of CPU drain latency |
+| [polis-pio-step-dir](drivers/pio/step-dir) | DMA-fed bounded STEP/DIR execution with completion and abort accounting |
 | [polis-pio-sk6812](drivers/pio/sk6812) | PIO driver for SK6812 RGBW LED chains |
 | [polis-pio-ws2813](drivers/pio/ws2813) | PIO driver for WS2813 RGB LED chains |
 

@@ -1,6 +1,6 @@
 # Workspace development
 
-One active virtual workspace contains twenty-five library packages. Rust 1.99.0 is the
+One active virtual workspace contains thirty library packages. Rust 1.99.0 is the
 pinned contributor compiler and the initial supported compiler floor. This is a
 conservative tested floor, not a claim that older compilers cannot work. Lower a
 package's `rust-version` only after testing it and its resolved dependencies.
@@ -24,6 +24,10 @@ covers four combinations: none, `udp`, `rs485`, and both. Tokio defaults to UDP;
 Embassy discovery has no default transport. Control-link covers four Tokio
 combinations (`tcp`, `serial`) and sixteen Embassy combinations (`uart`, `tcp`,
 `serial`, optional `supervisor`), defaulting to TCP and UART respectively.
+The generic Embassy `half_duplex` module is available in every feature set, like
+`stream`; it adds no driver/runtime dependencies. Its `half_duplex` two-board
+RS-485 example uses `example-rp2040` / `example-rp235xa` and is linked alongside
+the existing `link_check` fixture by the platform tool.
 PIO host builds expose portable types and test timing/waveform code; select an MCU
 feature for the hardware API. Each package owns an independent version. Shared
 versions and internal `path` plus `version` declarations live in root
@@ -83,6 +87,17 @@ linked examples do not replace electrical or downstream product validation.
 It registers `embassy` and `embassy_tasks` in `package.metadata.polis.embassy-examples`;
 both three-SSD1306 examples are linked and linted for each embedded platform.
 Packages without this list retain the default single `embassy` example.
+
+`polis-tmc5160` registers both hardware-SPI `embassy` and PIO-SPI `embassy_pio`
+diagnostic examples, linked on both RP targets. Its library has no MCU/runtime
+dependency and uses an explicit board configuration; examples hold EN disabled.
+
+`polis-settings` tests typed records and the pinned flash backend on the host,
+including injected faults/cancellation through append and page migration. Its
+Pico/Pico 2 boot-counter examples reserve four sectors in their linker layouts
+and derive runtime offsets from linker symbols. Normal library builds have no
+MCU/runtime dependency. Hardware power-interruption and timing qualification
+remain downstream; see its package validation report.
 
 ## Editor and CI
 
