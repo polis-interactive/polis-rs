@@ -109,6 +109,15 @@ adapters default to TCP on Tokio and UART on Embassy. Tokio also supports host
 serial; Embassy also supports USB CDC serial and TCP over any network interface. Hardware resources and
 network configuration stay downstream.
 
+## Device identity
+
+`crates/id` provides `polis-id` for provisioned identities, RP2040 flash UIDs,
+RP2350 OTP IDs and machine-derived Linux, macOS and Windows IDs. Applications pass all
+eight bytes to discovery as `DeviceId(id.to_bytes())` and can derive a
+locally administered Ethernet address with `id.local_mac()`. Keep the scan
+correlation value `discovery_id` and control-link session nonces independent.
+Discovery and hardware drivers remain usable without an identity provider.
+
 ## Shared discovery protocol
 
 `crates/discovery/discovery-protocol` owns the discovery protocol used across products,

@@ -17,6 +17,7 @@ use embassy_rp::{
 use embassy_time::Delay;
 use embedded_hal_bus::spi::ExclusiveDevice;
 use panic_probe as _;
+use polis_id::Id;
 use polis_w5500::{State, W5500};
 
 bind_interrupts!(struct Irqs {
@@ -29,6 +30,17 @@ bind_interrupts!(struct Irqs {
 )]
 async fn main(_spawner: Spawner) {
     let p = embassy_rp::init(Default::default());
+    #[cfg(feature = "example-rp2040")]
+    let id = {
+        let mut flash =
+            embassy_rp::flash::Flash::<_, _, { 2 * 1024 * 1024 }>::new_blocking(p.FLASH);
+        Id::from_flash(&mut flash)
+    };
+    #[cfg(feature = "example-rp235xa")]
+    let id = Id::from_otp();
+    let id = id.expect("failed to read board identity");
+    let mac = id.local_mac();
+    defmt::info!("Device {} MAC {=[u8]:02x}", defmt::Display2Format(&id), mac);
     let reset = Output::new(p.PIN_21, Level::Low);
     let cs = Output::new(p.PIN_17, Level::High);
     let interrupt = Input::new(p.PIN_20, Pull::Up);
@@ -38,8 +50,6 @@ async fn main(_spawner: Spawner) {
         p.SPI0, p.PIN_18, p.PIN_19, p.PIN_16, p.DMA_CH0, p.DMA_CH1, Irqs, config,
     );
     let spi = ExclusiveDevice::new(spi, cs, Delay).unwrap();
-    // A locally administered unicast MAC: assign a unique value per board.
-    let mac = [0x02, 0x00, 0x00, 0x00, 0x00, 0x01];
     let mut state = State::<4, 4>::new();
     let (mut device, runner) = W5500::new(spi, interrupt, reset)
         .start(&mut state, mac)

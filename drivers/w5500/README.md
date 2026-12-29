@@ -33,8 +33,10 @@ usage example with all setup in one file.
 Starts a W5500 and logs received raw Ethernet frame lengths over RTT.
 Connect SPI0 GP18→SCK, GP19→MOSI, GP16←MISO, GP17→CS, GP20←INT, and
 GP21→RESET. Use a W5500 module with 3.3 V-compatible logic, its specified
-supply, and common ground. SPI runs at 8 MHz, mode 0. Assign a unique
-locally administered MAC per board and connect Ethernet to an active network.
+supply, and common ground. SPI runs at 8 MHz, mode 0. Connect Ethernet to
+an active network. The example derives a stable unicast MAC with
+`polis_id::Id::local_mac` from the Pico flash UID or Pico 2 OTP chip ID.
+It logs both the ID and MAC over RTT. Use the full ID bytes for discovery.
 
 The example runs the W5500 runner concurrently with a raw frame consumer;
 broadcast traffic such as ARP makes reception visible. It does not configure

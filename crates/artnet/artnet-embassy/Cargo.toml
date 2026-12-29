@@ -1,0 +1,58 @@
+[package]
+name = "polis-artnet-embassy"
+version = "0.1.0"
+edition.workspace = true
+rust-version = "1.99"
+description = "Allocation-free Art-Net reception, poll replies and diagnostics for Embassy"
+readme = "README.md"
+license = "MIT"
+publish = ["crates-io"]
+
+[features]
+rp2040 = ["embassy-rp?/rp2040", "polis-pio-ws2813?/rp2040", "polis-id?/rp2040"]
+rp235xa = ["embassy-rp?/rp235xa", "polis-pio-ws2813?/rp235xa", "polis-id?/rp235xa"]
+link-check = [
+    "embassy-net/dhcpv4", "dep:defmt",
+    "dep:embassy-executor", "dep:embassy-futures", "dep:embassy-time",
+    "dep:polis-w5500", "dep:embedded-hal-bus", "dep:polis-id",
+    "dep:cortex-m-rt", "dep:panic-probe", "dep:defmt-rtt", "dep:polis-pio-ws2813",
+    "embassy-rp/rt", "embassy-rp/time-driver", "embassy-rp/executor-thread",
+    "embassy-rp/critical-section-impl", "embassy-rp/boot2-w25q080",
+]
+
+[[example]]
+name = "cct"
+required-features = ["link-check"]
+test = false
+bench = false
+
+[dependencies]
+polis-artnet-protocol.workspace = true
+embassy-net = { workspace = true, features = ["udp", "proto-ipv4", "medium-ethernet"] }
+embassy-rp = { workspace = true, optional = true }
+embassy-executor = { workspace = true, optional = true }
+embassy-futures = { workspace = true, optional = true }
+embassy-time = { workspace = true, optional = true }
+embedded-hal-bus = { workspace = true, optional = true }
+polis-w5500 = { workspace = true, optional = true }
+polis-id = { workspace = true, optional = true }
+cortex-m-rt = { workspace = true, optional = true }
+panic-probe = { workspace = true, optional = true }
+defmt = { workspace = true, optional = true }
+defmt-rtt = { workspace = true, optional = true }
+polis-pio-ws2813 = { workspace = true, optional = true }
+
+[target.'cfg(not(target_os = "none"))'.dev-dependencies]
+critical-section = { version = "1.2", features = ["std"] }
+embassy-time = { workspace = true, features = ["std", "generic-queue-8"] }
+embassy-net-driver-channel = "0.4.0"
+tokio = { workspace = true, features = ["macros", "rt", "time"] }
+polis-pio-ws2813.workspace = true
+embassy-futures.workspace = true
+
+[package.metadata.polis]
+link-examples = ["cct"]
+
+[package.metadata.docs.rs]
+default-target = "thumbv8m.main-none-eabihf"
+targets = ["thumbv6m-none-eabi", "thumbv8m.main-none-eabihf"]
