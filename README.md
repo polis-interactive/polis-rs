@@ -19,9 +19,13 @@ compatible; MCU implementations are enabled through explicit package features.
 
 | Library | Purpose |
 | --- | --- |
+| [polis-id](crates/id) | Stable 64-bit identities for discovery and local Ethernet MACs on Pico, Pico 2 and hosts |
 | [polis-framing](crates/protocol-framing) | Allocation-free byte framing with typed payload support |
 | [polis-led-output](crates/led-output) | Group fixed-length RGB or RGBW LED chains into one output |
 | [polis-settings](crates/settings) | Typed, versioned flash settings with explicit persistence outcomes |
+| [polis-artnet-protocol](crates/artnet/artnet-protocol) | ArtPoll, ArtPollReply, borrowed DMX and diagnostics, fixture ranges and sequencing |
+| [polis-artnet-tokio](crates/artnet/artnet-tokio) | Host Art-Net polling and UDP transmission and reception |
+| [polis-artnet-embassy](crates/artnet/artnet-embassy) | Zero-copy Art-Net reception, poll replies and diagnostics |
 | [polis-discovery-protocol](crates/discovery/discovery-protocol) | Common discovery schema with consumer-assigned application identity |
 | [polis-discovery-tokio](crates/discovery/discovery-tokio) | Host discovery; UDP by default, optional RS-485 |
 | [polis-discovery-embassy](crates/discovery/discovery-embassy) | Embedded discovery; opt-in UDP and RS-485 |

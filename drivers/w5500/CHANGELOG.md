@@ -7,5 +7,7 @@ Renamed the package to `polis-w5500` and its Rust crate to
 
 - Add a minimal, opt-in Embassy usage example for Pico and Pico 2, with
   wiring, build commands, and target build/Clippy coverage.
+- Derive the example MAC from the board identity with `polis-id` and log
+  both values over RTT. The driver still accepts caller-provided addresses.
 
 Initial shared `w5500` library. See PROVENANCE.md for source attribution.

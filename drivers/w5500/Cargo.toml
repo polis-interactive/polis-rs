@@ -12,8 +12,8 @@ description = "W5500 Ethernet startup adapter for Embassy"
 default = []
 
 # Opt-in Pico/Pico 2 usage example; normal library builds select no runtime.
-example-rp2040 = ["embassy-example", "embassy-rp/rp2040"]
-example-rp235xa = ["embassy-example", "embassy-rp/rp235xa"]
+example-rp2040 = ["embassy-example", "embassy-rp/rp2040", "polis-id/rp2040"]
+example-rp235xa = ["embassy-example", "embassy-rp/rp235xa", "polis-id/rp235xa"]
 embassy-example = [
     "embassy-rp/rt", "embassy-rp/time-driver", "embassy-rp/critical-section-impl",
     "embassy-rp/executor-thread", "embassy-rp/boot2-w25q080",
@@ -27,6 +27,7 @@ embassy-example = [
     "dep:embassy-futures",
     "dep:embassy-net-driver",
     "dep:embedded-hal-bus",
+    "dep:polis-id",
 ]
 
 [[example]]
@@ -36,6 +37,7 @@ test = false
 bench = false
 
 [dependencies]
+polis-id = { workspace = true, optional = true }
 embassy-rp = { workspace = true, optional = true }
 embassy-time = { workspace = true, optional = true }
 embassy-executor = { workspace = true, optional = true }

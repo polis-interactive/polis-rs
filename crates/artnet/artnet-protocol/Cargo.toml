@@ -1,0 +1,13 @@
+[package]
+name = "polis-artnet-protocol"
+version = "0.1.0"
+edition.workspace = true
+rust-version = "1.99"
+description = "Allocation-free Art-Net 4 polling, DMX, diagnostics and sequence tracking"
+readme = "README.md"
+license = "MIT"
+publish = ["crates-io"]
+
+[package.metadata.docs.rs]
+default-target = "thumbv8m.main-none-eabihf"
+targets = ["thumbv6m-none-eabi", "thumbv8m.main-none-eabihf"]

@@ -3,8 +3,6 @@
 // Portions copyright (c) rp-rs organization
 // SPDX-License-Identifier: MIT
 
-use crate::RGB8;
-
 const BIT_HZ: u64 = 800_000;
 // WS2813B-B V4: T0H 220..380 ns; T1H/T0L/T1L 580..1000 ns.
 // At 800 kbit/s: T0H 312.5 ns, T0L 937.5 ns, T1H/T1L 625 ns.
@@ -28,10 +26,6 @@ pub(crate) fn program() -> pio::Program<32> {
     a.nop_with_delay_and_side_set(DATA - 1, 0);
     a.bind(&mut end);
     a.assemble_with_wrap(end, start)
-}
-
-pub(crate) fn pack(color: RGB8) -> u32 {
-    u32::from_be_bytes([color.g, color.r, color.b, 0])
 }
 
 pub(crate) struct Timing {

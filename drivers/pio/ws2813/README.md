@@ -26,6 +26,34 @@ to the BSP. The driver implements `polis_led_output::LedOutput<RGB8>` for fixed-
 concurrent RGB output groups. Slice writes reject wrong lengths before I/O;
 no RGB/RGBW color conversion is performed.
 
+## Caller-owned DMA frames
+
+Use `write_packed(&words).await` with `[u32; N]` in DMA-readable memory to
+avoid a separate packing pass and the write future's pixel buffer. Populate
+each word as you render or decode a pixel. The driver borrows the array through
+the final reset and sends bits 31 through 8 in descending order. The low byte
+is padding. The same startup, completion and cancellation rules apply to both
+write methods.
+
+`pack_rgb` produces GRB words. For compatible tunable-white strips,
+`pack_cct` produces cold, warm, zero in wire order. Both helpers and the
+re-exported `smart_leds` types work without an MCU feature.
+
+```rust
+use polis_pio_ws2813::{CctWhite, pack_cct};
+
+let slots = [10, 20, 30, 40];
+let mut words = [0u32; 2];
+for (word, &[cold, warm]) in words.iter_mut().zip(slots.as_chunks::<2>().0) {
+    *word = pack_cct(CctWhite { cold, warm });
+}
+assert_eq!(words, [0x0a14_0000, 0x1e28_0000]);
+// On the MCU, send this frame with strip.write_packed(&words).await.
+```
+
+Confirm the strip's channel order and timing before using this mapping.
+Packing changes the data bytes only. It does not select a different waveform.
+
 ## Data signaling
 
 PIO controls pulse timing; the GPIO supply and any external buffer determine

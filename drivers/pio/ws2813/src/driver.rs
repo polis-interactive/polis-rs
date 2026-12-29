@@ -13,7 +13,7 @@ use embassy_rp::{Peri, dma, interrupt};
 use embassy_time::Timer;
 use fixed::types::U24F8;
 
-use crate::{RGB8, waveform};
+use crate::{RGB8, pack_rgb, waveform};
 
 /// Four shared PIO instructions; load once per PIO block for all LED chains.
 pub struct PioWs2813Program<'d, P: Instance> {
@@ -148,12 +148,22 @@ impl<'d, P: Instance, const SM: usize, const N: usize> PioWs2813<'d, P, SM, N> {
     /// its future is dropped; the next write waits for the remaining data to
     /// drain and reset before starting a complete frame.
     pub async fn write(&mut self, colors: &[RGB8; N]) {
+        let words = colors.map(pack_rgb);
+        self.write_packed(&words).await;
+    }
+
+    /// DMA directly from a caller-owned frame of `N` words without repacking.
+    ///
+    /// Use [`crate::pack_rgb`] or [`crate::pack_cct`] when filling the buffer.
+    /// PIO shifts bits 31 through 8 of each word, MSB first, ignoring bits 7..0.
+    /// Keep the frame in DMA-readable memory. It stays borrowed through the
+    /// final reset. Completion and cancellation follow [`Self::write`].
+    pub async fn write_packed(&mut self, words: &[u32; N]) {
         if !self.ready {
             Timer::after_micros(self.drain_and_reset_us).await;
         }
-        let words = colors.map(waveform::pack);
         self.ready = false;
-        self.sm.tx().dma_push(&mut self.dma, &words, false).await;
+        self.sm.tx().dma_push(&mut self.dma, words, false).await;
         Timer::after_micros(self.drain_and_reset_us).await;
         self.ready = true;
     }

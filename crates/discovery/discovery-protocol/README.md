@@ -69,10 +69,17 @@ override it for their deployment; peers still need a common reachable endpoint.
 The address is a deployment default, not a registered service assignment.
 Interface selection, announcements, retries and jitter belong to I/O adapters.
 
-`DeviceId` is a provisioned stable eight-byte identity across reboots and links.
-All byte patterns are ordinary IDs. Provisioning and duplicate detection belong
-to the consumer. A controller chooses nonzero discovery IDs and avoids reuse
-while delayed packets or retained sessions can exist, including across reboots.
+Use the full eight bytes from `polis-id` as `DeviceId(id.to_bytes())` for
+new devices on both UDP and RS-485. On Pico use the external flash UID,
+on Pico 2 the OTP chip ID, and on supported servers `polis_id::Id::from_host()?`.
+Keep existing provisioned IDs unchanged. A derived Ethernet MAC loses bits
+and must not replace the full identity. All byte patterns are ordinary IDs.
+Provisioning and duplicate detection belong to the consumer.
+
+The separate `discovery_id` correlates a scan and its replies. Controllers
+choose fresh nonzero values and avoid reuse while delayed packets or retained
+sessions can exist, including across reboots. Never reuse a stable device
+identity as the scan number.
 
 ## RS-485 agreement
 

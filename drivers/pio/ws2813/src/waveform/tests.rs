@@ -7,6 +7,7 @@ use pio::{
 use std::vec::Vec;
 
 use super::*;
+use crate::{CctWhite, RGB8, pack_cct, pack_rgb};
 
 // Interpret the actual emitted instructions through one complete OSR word.
 // This checks branch paths and delays, rather than just the timing constants.
@@ -76,7 +77,7 @@ fn grb_channels_and_msb_first_waveform() {
         g: 0x34,
         b: 0x56,
     };
-    assert_eq!(pack(color), 0x3412_5600);
+    assert_eq!(pack_rgb(color), 0x3412_5600);
     // Exercise all byte values in each transmitted channel; padding is not sent.
     for byte in 0..=255u32 {
         for shift in [8, 16, 24] {
@@ -137,6 +138,16 @@ fn pulse_ranges_fit_ws2813b_b_v4_with_fractional_divider_jitter() {
 #[should_panic(expected = "clk_sys >= 32 MHz")]
 fn rejects_clocks_without_timing_guarantees() {
     timing(12_000_000);
+}
+
+#[test]
+fn cct_words_emit_cold_warm_and_an_unused_channel() {
+    for (cold, warm) in [(0, 0), (255, 0), (0, 255), (0x81, 0x42), (255, 255)] {
+        let word = pack_cct(CctWhite { cold, warm });
+        assert_eq!(word.to_be_bytes(), [cold, warm, 0, 0]);
+        assert_eq!(word, pack_rgb(RGB8::new(warm, cold, 0)));
+        assert_eq!(emitted_bits(word), emitted_bits(word | 0xff));
+    }
 }
 
 #[test]
