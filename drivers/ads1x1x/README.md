@@ -90,11 +90,34 @@ implementing `DelayNs`.
 [`examples/embassy.rs`](examples/embassy.rs) is a standalone Pico/Pico 2
 usage example with all setup in one file.
 
-Samples ADS1015 AIN0 once per second and logs signed counts over RTT.
-Connect SDA to GP26, SCL to GP27, ADDR to ground (0x48), and use external
-I²C pull-ups to 3.3 V. Supply the ADC at 3.3 V with a common ground; keep
-AIN0 within the supply rails and the configured ±2.048 V range. The example
-uses timer-based conversion polling; ALERT/RDY is not connected.
+Samples ADS1015 AIN0/X and AIN1/Y, logs signed counts over RTT, and waits
+20 ms between pairs. Matches the screen-controller BSP's sensor bus: I2C0 at
+100 kHz, address 0x48, ±4.096 V range and 1600 SPS conversions.
+
+| Connection | Pico / ADC connection |
+| --- | --- |
+| ADS1015 SDA | GP12, physical pin 16; shared with Modulino SDA |
+| ADS1015 SCL | GP13, physical pin 17; shared with Modulino SCL |
+| ADS1015 VDD and joystick VCC | 3V3(OUT), physical pin 36 |
+| ADS1015 GND, ADDR and joystick GND | Common GND, e.g. physical pin 38; ADDR selects 0x48 |
+| Joystick X / Y outputs | ADS1015 AIN0 / AIN1 respectively |
+
+Use suitable external I²C pull-ups to 3.3 V, accounting for any already on the
+shared bus. The Modulino can remain connected at 0x3e; this example only
+communicates with the ADC. Keep analog inputs within the ADC supply rails;
+the ±4.096 V setting accommodates the joystick's 0–3.3 V output without
+clipping, but does not permit voltages above VDD. ALERT/RDY, AIN2/AIN3 and
+the joystick switch are unused; conversion completion is polled over I²C.
+
+On a **non-wireless Pico/Pico 2**, the onboard LED flashes three times at startup.
+After successful readings, it is off when both axes are in the nominal center
+window (625–1025 counts, 1.25–2.05 V) and on when either axis is outside it.
+Move X alone and return to center, then Y alone and return to center: the LED
+should respond to each. This tests both channels without a debug console.
+Startup flashes alone do not prove ADC communication. A fixed LED can also
+indicate a stopped example, bad wiring or an off-center input; RTT gives the
+raw readings when a debug probe is available. The nominal 1.65 V center comes
+from the BSP; this broad visual-test window is not joystick calibration.
 
 Build from the workspace root (choose one board):
 
@@ -106,8 +129,9 @@ cargo build -p polis-ads1x1x --example embassy --features example-rp235xa --targ
 ```
 
 The ELF is `.target/<target>/release/examples/embassy`. Flash the matching
-image with your usual SWD/UF2 workflow; an RTT-capable debug probe displays
-`defmt` output. These commands build and link only; they do not flash hardware.
+image with `picotool` in BOOTSEL mode or your usual SWD/UF2 workflow;
+an RTT-capable debug probe optionally displays `defmt` output.
+These commands build and link only; they do not flash hardware.
 The opt-in features supply the executor, time driver, panic logger, boot image,
 and package-local Pico/Pico 2 memory layout. Normal library builds keep their
 existing runtime and MCU choices. Enable only one example board feature.

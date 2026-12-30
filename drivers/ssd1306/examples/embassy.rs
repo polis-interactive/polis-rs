@@ -1,11 +1,12 @@
 //! Scrolling text and bars on a 128×32 SSD1306: GP6 SDA, GP7 SCL, address 0x3C.
+//! Solid white blanking toggles every 2.5 seconds, initially off to show animation.
 #![no_std]
 #![no_main]
 
 use defmt_rtt as _;
 use embassy_executor::Spawner;
 use embassy_rp::{bind_interrupts, i2c, peripherals};
-use embassy_time::{Duration, Ticker, Timer};
+use embassy_time::{Duration, Instant, Ticker, Timer};
 use embedded_graphics::{
     mono_font::{MonoTextStyle, ascii::FONT_7X14},
     pixelcolor::BinaryColor,
@@ -94,9 +95,11 @@ async fn main(_spawner: Spawner) {
 
     let style = MonoTextStyle::new(&FONT_7X14, BinaryColor::On);
     let mut ticker = Ticker::every(Duration::from_millis(FRAME_MS));
+    let started_at = Instant::now();
     let mut text_offset = 0;
     let mut bar_offset = 0;
     loop {
+        let white_blanking = (started_at.elapsed().as_millis() / 2500) % 2 != 0;
         display.clear_buffer();
         Text::with_baseline(MESSAGE, Point::zero(), style, Baseline::Top)
             .draw(&mut ScrollingText {
@@ -117,6 +120,9 @@ async fn main(_spawner: Spawner) {
                     .map(move |dy| Pixel(Point::new(x, TEXT_HEIGHT + PADDING + dy), color))
             }))
             .unwrap();
+        if white_blanking {
+            display.clear(BinaryColor::On).unwrap();
+        }
         display.flush().await.unwrap();
 
         // One pixel left per frame, with independent wrap periods and no reset jump.

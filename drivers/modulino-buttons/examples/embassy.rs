@@ -1,4 +1,4 @@
-//! Mirror ABX00110 button levels onto its LEDs: GP6 SDA, GP7 SCL, address 0x3e.
+//! Mirror ABX00110 button levels onto its LEDs: GP12 SDA, GP13 SCL, address 0x3e.
 #![no_std]
 #![no_main]
 
@@ -10,7 +10,7 @@ use panic_probe as _;
 use polis_modulino_buttons::{Error, ModulinoButtons};
 
 bind_interrupts!(struct Irqs {
-    I2C1_IRQ => i2c::InterruptHandler<peripherals::I2C1>;
+    I2C0_IRQ => i2c::InterruptHandler<peripherals::I2C0>;
 });
 
 #[embassy_executor::main(
@@ -24,7 +24,7 @@ async fn main(_spawner: Spawner) {
     config.frequency = 100_000;
     config.sda_pullup = false;
     config.scl_pullup = false;
-    let bus = i2c::I2c::new_async(p.I2C1, p.PIN_7, p.PIN_6, Irqs, config);
+    let bus = i2c::I2c::new_async(p.I2C0, p.PIN_13, p.PIN_12, Irqs, config);
     let mut buttons = ModulinoButtons::new(bus);
     let mut previous = None;
 

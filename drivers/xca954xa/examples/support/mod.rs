@@ -24,7 +24,7 @@ pub fn init_mux() -> Mux {
     config.frequency = 400_000;
     config.sda_pullup = false;
     config.scl_pullup = false;
-    let bus = i2c::I2c::new_async(p.I2C1, p.PIN_7, p.PIN_6, Irqs, config);
+    let bus = i2c::I2c::new_async(p.I2C1, p.PIN_15, p.PIN_14, Irqs, config);
     SharedMux::new(Xca9548a::new(bus, Address::DEFAULT))
 }
 

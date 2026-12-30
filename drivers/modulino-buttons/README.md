@@ -64,12 +64,14 @@ by this example.
 | --- | --- |
 | 3.3V | 3V3(OUT), physical pin 36 |
 | GND | GND, for example physical pin 38 |
-| SDA | GP6, physical pin 9 |
-| SCL | GP7, physical pin 10 |
+| SDA | GP12, physical pin 16 |
+| SCL | GP13, physical pin 17 |
 
 Use 3.3 V power and logic. Supply external pull-ups on SDA/SCL to 3.3 V, such as
 4.7 kΩ if the bus does not already have suitable pull-ups. Arduino documents
-unpopulated pull-up pads on this module. The example uses a 100 kHz bus.
+unpopulated pull-up pads on this module. The example uses I2C0 at 100 kHz and
+the default seven-bit address 0x3e. This matches the screen-controller BSP's
+sensor bus wiring.
 
 ```sh
 # Pico (RP2040)

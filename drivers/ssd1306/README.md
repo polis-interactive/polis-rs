@@ -76,8 +76,10 @@ The example assumes a 3.3 V-compatible module with onboard power-on reset,
 pull-ups to 3.3 V, and address 0x3C. It waits 100 ms before initialization; adapt
 the reset/power sequence for the actual module.
 
-The screen scrolls `SSD1306 scrolling text` continuously to the left, with a
-repeating animated bar pattern underneath. The layout is:
+The screen scrolls `MESSAGE` continuously to the left, with a repeating animated
+bar pattern underneath. Solid white blanking toggles every 2.5 seconds, initially
+off so the text and bars appear first. Animation offsets keep advancing while
+white blanking is on. The animation layout is:
 
 | Rows | Content |
 | --- | --- |

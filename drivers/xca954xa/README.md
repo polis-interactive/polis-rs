@@ -138,7 +138,7 @@ without modification. They do not configure 128×64 panels.
 
 | Connection | Wiring |
 | --- | --- |
-| Upstream SDA / SCL | Pico GP6 / GP7 → mux SDA / SCL |
+| Upstream SDA / SCL | Pico GP14 / GP15 (header 19 / 20) → mux SDA / SCL |
 | Screen 1 SDA / SCL | Mux SD0 / SC0 |
 | Screen 2 SDA / SCL | Mux SD1 / SC1 |
 | Screen 3 SDA / SCL | Mux SD2 / SC2 |
@@ -153,7 +153,10 @@ firmware, not in this reusable driver.
 
 [`examples/embassy.rs`](examples/embassy.rs) keeps all three displays in one task,
 initializes them in order, and draws a channel label plus a moving bar on each
-screen every 100 ms.
+screen every 100 ms. Solid white blanking toggles every 2.5 seconds, initially
+off so the labels and animation appear first. The animation frame counter keeps
+advancing while white blanking is on. Updates are sent sequentially over I²C,
+so the screens switch slightly apart.
 
 [`examples/embassy_tasks.rs`](examples/embassy_tasks.rs) spawns three instances of
 one Embassy task. Each task owns its display and 512-byte framebuffer, running
@@ -176,6 +179,19 @@ cargo build -p polis-xca954xa --example embassy_tasks --features example-rp235xa
 ELFs are under `.target/<target>/release/examples/`. These commands build and link;
 they do not flash hardware. Package-local memory maps and linker arguments are
 included. Application code supplies pins, power/reset and deployment choices.
+
+To flash the RP2040 example over USB with `picotool`, hold BOOTSEL while plugging
+in the board, then release it. From the repository root, run:
+
+```sh
+picotool load -v -x .target/thumbv6m-none-eabi/release/examples/embassy -t elf
+```
+
+This replaces the board's current firmware, verifies the write, and starts the
+example. Expect all three OLEDs to show labels and moving bars first, alternating
+with solid white every 2.5 seconds.
+Use the `embassy_tasks` filename instead to flash the independently scheduled
+channel labels and moving bars.
 
 ## Validation and distribution
 
